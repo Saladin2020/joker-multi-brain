@@ -1,0 +1,31 @@
+# Runtime / local data (do not publish account state)
+/data/
+/logs/
+*.db
+*.db-shm
+*.db-wal
+*.exe
+*.ex4
+*.log
+
+# Go build artifacts
+brain/brain.exe
+brain/joker-brain.exe
+brain/*.exe
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Secrets / local overrides
+.env
+.env.*
+**/credentials*.json
+**/secrets*.json
+
+*~
+*.exe~

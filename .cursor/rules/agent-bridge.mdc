@@ -1,0 +1,27 @@
+---
+description: How to command Joker Brain from Cursor chat via MCP (preferred) or HTTP
+globs:
+alwaysApply: true
+---
+
+# Joker Agent Bridge (MCP)
+
+Prefer **MCP tools from server `joker`** when the user asks to analyze, paper-trade, save a method, or change paper mode / settings.
+
+## MCP tools (Cursor)
+
+- `joker_analyze` — วิเคราะห์ระบบ (regime, gates, WF, pairs EV, why_no_trade)
+- `joker_paper` — ส่ง paper + บันทึก playbook (ไม่เปิดออเดอร์จริง)
+- `joker_set_paper_mode` — เปิด/ปิด paper_mode
+- `joker_playbooks` / `joker_playbook_save` — ดู/บันทึกวิธี
+- `joker_command` — คำสั่งดิบ (help|analyze|paper|…)
+- `joker_health` — health + gates
+- `joker_settings_get` / `joker_settings_patch` — อ่าน/แพตช์ settings (merge)
+
+Brain must be running at `http://127.0.0.1:8080`. If MCP missing, fall back to HTTP `/api/agent/*`.
+
+## Safety
+
+- Phase 1: **never** live buy/sell/test-trade from chat unless user explicitly confirms live risk.
+- Prefer analyze → paper + playbook. Live stays on Lab gates (EV/WF/regime).
+- Thai replies: lead with verdict + why_no_trade.

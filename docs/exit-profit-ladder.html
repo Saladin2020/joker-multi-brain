@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Joker — ออกเมื่อไหร่ / เก็บกำไรยังไง</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --fg: #e8eaed;
+      --muted: #9aa0a6;
+      --card: #1a1d24;
+      --line: #2a2f3a;
+      --orange: #f0a030;
+      --blue: #5b9fd4;
+      --green: #3dba7a;
+      --danger: #e07070;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 15px/1.45 system-ui, Segoe UI, sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      padding: 24px;
+      max-width: 880px;
+    }
+    h1 { font-size: 1.25rem; font-weight: 600; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin-bottom: 24px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat .lbl { color: var(--muted); font-size: 0.85rem; }
+    .stat .val { font-size: 1.5rem; font-weight: 600; margin-top: 4px; }
+    h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 6px; }
+    .muted { color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    .chart-wrap {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+    svg { width: 100%; height: auto; display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-weight: 500; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      border: 1px solid var(--line);
+    }
+    .tag.hard { color: var(--danger); border-color: var(--danger); }
+    .tag.soft { color: var(--orange); border-color: var(--orange); }
+    .tag.mgmt { color: var(--green); border-color: var(--green); }
+    @media (max-width: 640px) {
+      .stats { grid-template-columns: 1fr; }
+      body { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Joker — ช่วงไหนควรออก / เก็บกำไรยังไง</h1>
+  <p class="sub">จาก settings จริงตอนสรุป (be=5 · trail=8 · partial=12@50%) · ไม่มีไม้เปิดตอนนั้น</p>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="lbl">Breakeven</div>
+      <div class="val">$5</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Trail start</div>
+      <div class="val">$8</div>
+    </div>
+    <div class="stat">
+      <div class="lbl">Partial 50%</div>
+      <div class="val">$12</div>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <h2>Profit ladder</h2>
+    <p class="muted">กำไรลอยตัว ($) → action</p>
+    <svg viewBox="0 0 720 220" role="img" aria-label="Profit ladder bar chart">
+      <line x1="64" y1="20" x2="64" y2="180" stroke="#2a2f3a" />
+      <line x1="64" y1="180" x2="680" y2="180" stroke="#2a2f3a" />
+      <!-- y ticks 0 5 10 14 -->
+      <text x="52" y="184" fill="#9aa0a6" font-size="11" text-anchor="end">0</text>
+      <text x="52" y="122" fill="#9aa0a6" font-size="11" text-anchor="end">5</text>
+      <text x="52" y="66" fill="#9aa0a6" font-size="11" text-anchor="end">10</text>
+      <text x="52" y="28" fill="#9aa0a6" font-size="11" text-anchor="end">14</text>
+      <!-- bars: scale y = 180 - usd*(160/14) -->
+      <!-- BE $5 → y=180-57=123 h=57 -->
+      <rect x="140" y="123" width="48" height="57" fill="#5b9fd4" rx="2" />
+      <text x="164" y="200" fill="#e8eaed" font-size="12" text-anchor="middle">BE SL</text>
+      <text x="164" y="116" fill="#e8eaed" font-size="12" text-anchor="middle">$5</text>
+      <!-- Trail $8 → y=180-91=89 h=91 -->
+      <rect x="320" y="89" width="48" height="91" fill="#f0a030" rx="2" />
+      <text x="344" y="200" fill="#e8eaed" font-size="12" text-anchor="middle">Trail</text>
+      <text x="344" y="82" fill="#e8eaed" font-size="12" text-anchor="middle">$8</text>
+      <!-- Partial $12 → y=180-137=43 h=137 -->
+      <rect x="500" y="43" width="48" height="137" fill="#3dba7a" rx="2" />
+      <text x="524" y="200" fill="#e8eaed" font-size="12" text-anchor="middle">Partial 50%</text>
+      <text x="524" y="36" fill="#e8eaed" font-size="12" text-anchor="middle">$12</text>
+      <text x="24" y="100" fill="#9aa0a6" font-size="11" transform="rotate(-90 24 100)">profit ($)</text>
+    </svg>
+  </div>
+
+  <div class="chart-wrap">
+    <h2>Max hold by strategy</h2>
+    <p class="muted">Time stop · นาที</p>
+    <svg viewBox="0 0 720 260" role="img" aria-label="Max hold minutes">
+      <line x1="120" y1="20" x2="120" y2="220" stroke="#2a2f3a" />
+      <line x1="120" y1="220" x2="680" y2="220" stroke="#2a2f3a" />
+      <!-- scale: 200 min = 520 px → 2.6 px/min from x=120 -->
+      <text x="120" y="238" fill="#9aa0a6" font-size="11" text-anchor="middle">0</text>
+      <text x="380" y="238" fill="#9aa0a6" font-size="11" text-anchor="middle">100</text>
+      <text x="640" y="238" fill="#9aa0a6" font-size="11" text-anchor="middle">200</text>
+      <!-- pairs 180 → w=468 -->
+      <text x="110" y="48" fill="#e8eaed" font-size="12" text-anchor="end">pairs</text>
+      <rect x="120" y="32" width="468" height="22" fill="#f0a030" rx="2" />
+      <text x="598" y="48" fill="#e8eaed" font-size="12">180</text>
+      <!-- breakout 120 → w=312 -->
+      <text x="110" y="88" fill="#e8eaed" font-size="12" text-anchor="end">breakout</text>
+      <rect x="120" y="72" width="312" height="22" fill="#f0a030" rx="2" />
+      <text x="442" y="88" fill="#e8eaed" font-size="12">120</text>
+      <!-- shadow 90 → w=234 -->
+      <text x="110" y="128" fill="#e8eaed" font-size="12" text-anchor="end">shadow</text>
+      <rect x="120" y="112" width="234" height="22" fill="#f0a030" rx="2" />
+      <text x="364" y="128" fill="#e8eaed" font-size="12">90</text>
+      <!-- triangle 60 -->
+      <text x="110" y="168" fill="#e8eaed" font-size="12" text-anchor="end">triangle</text>
+      <rect x="120" y="152" width="156" height="22" fill="#f0a030" rx="2" />
+      <text x="286" y="168" fill="#e8eaed" font-size="12">60</text>
+      <!-- news 60 -->
+      <text x="110" y="208" fill="#e8eaed" font-size="12" text-anchor="end">news fade</text>
+      <rect x="120" y="192" width="156" height="22" fill="#f0a030" rx="2" />
+      <text x="286" y="208" fill="#e8eaed" font-size="12">60</text>
+    </svg>
+  </div>
+
+  <div class="chart-wrap">
+    <h2>When to exit what</h2>
+    <p class="muted">
+      <span class="tag hard">Hard close</span>
+      <span class="tag soft">Soft close</span>
+      <span class="tag mgmt">Manage</span>
+    </p>
+    <table>
+      <thead>
+        <tr><th>Strategy</th><th>Exit when</th><th>How</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Pairs</td><td>|z| ≤ 0.5 and net ≥ $0</td><td><span class="tag soft">Close basket</span></td></tr>
+        <tr><td>Pairs</td><td>Hold ≥ 180 min</td><td><span class="tag hard">Time stop</span></td></tr>
+        <tr><td>Triangle</td><td>|arb| ≤ 1.2 bps or 60 min</td><td><span class="tag soft">Close basket</span></td></tr>
+        <tr><td>Breakout</td><td>TP 500 / SL 350 pts or 120 min</td><td><span class="tag hard">SL/TP or time</span></td></tr>
+        <tr><td>News fade</td><td>TP 400 / SL 300 pts or 60 min</td><td><span class="tag hard">SL/TP or time</span></td></tr>
+        <tr><td>Shadow live</td><td>TP ~18 bps / SL ~14 bps or 90 min</td><td><span class="tag soft">Profile freeze</span></td></tr>
+        <tr><td>Any leg green</td><td>$5 / $8 / $12</td><td><span class="tag mgmt">BE → trail → partial</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>

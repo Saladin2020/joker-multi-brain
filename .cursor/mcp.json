@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "joker": {
+      "command": "node",
+      "args": [
+        "c:\\Users\\Acer\\AppData\\Roaming\\MetaQuotes\\Terminal\\2191F4A3D14D7B4B1EBB84F924777883\\MQL4\\Experts\\joker\\mcp\\joker-mcp.mjs"
+      ],
+      "env": {
+        "JOKER_BRAIN_URL": "http://127.0.0.1:8080"
+      }
+    }
+  }
+}

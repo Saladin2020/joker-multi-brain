@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Joker Multi-Brain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><i class="fa-solid fa-masks-theater"></i></div>
+        <div class="brand-text">
+          <h1>Joker</h1>
+          <span class="brand-sub">Multi-Brain</span>
+        </div>
+        <div class="pill" id="health"><i class="fa-solid fa-circle-notch fa-spin"></i> …</div>
+        <div class="activity" id="activity" title="สถานะงานของ brain">
+          <span class="act-light" id="act-light"></span>
+          <span class="act-body">
+            <strong id="act-label">…</strong>
+            <span class="act-detail" id="act-detail"></span>
+          </span>
+          <span class="act-pct" id="act-pct" hidden></span>
+        </div>
+      </div>
+    </header>
+
+    <section class="metrics is-loading" aria-label="สรุป" id="metrics-strip">
+      <div class="metric"><span><i class="fa-solid fa-wallet"></i> Equity</span><strong id="equity">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-scale-balanced"></i> Balance</span><strong id="balance">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-temperature-half"></i> Heat</span><strong id="heat">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-layer-group"></i> Open</span><strong id="open">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-robot"></i> EA</span><strong id="ea-state">—</strong></div>
+      <div class="metric"><span><i class="fa-solid fa-trophy"></i> WR</span><strong id="trade-stats">—</strong></div>
+    </section>
+
+    <nav class="tabs" id="main-tabs" role="tablist" aria-label="หมวดหน้า">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="overview">
+        <i class="fa-solid fa-gauge-high"></i><span>Overview</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="ml">
+        <i class="fa-solid fa-microchip"></i><span>ML</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="charts">
+        <i class="fa-solid fa-chart-line"></i><span>Charts</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="market">
+        <i class="fa-solid fa-globe"></i><span>Market</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="journal">
+        <i class="fa-solid fa-book"></i><span>Journal</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="lab">
+        <i class="fa-solid fa-flask"></i><span>Lab</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="forecast">
+        <i class="fa-solid fa-compass"></i><span>Forecast</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="agent">
+        <i class="fa-solid fa-link"></i><span>MCP</span>
+      </button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="settings">
+        <i class="fa-solid fa-sliders"></i><span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="tab-panels">
+      <!-- Overview -->
+      <section class="tab-pane active is-loading" id="tab-overview" data-tab="overview" role="tabpanel">
+        <div class="skel-layer" aria-hidden="true">
+          <div class="skel-grid skel-3">
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div><div class="skel-line w70"></div><div class="skel-line w55"></div></div>
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div><div class="skel-line w70"></div><div class="skel-line w55"></div></div>
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div><div class="skel-line w70"></div></div>
+          </div>
+          <div class="skel-card mt"><div class="skel-line w30"></div><div class="skel-table"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div></div>
+          <div class="skel-card mt"><div class="skel-line w30"></div><div class="skel-table"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div></div>
+        </div>
+        <div class="tab-body">
+          <div class="split status-split">
+            <article class="panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-signal"></i> Last Signal</h2>
+                <span class="hint" id="last-eval">—</span>
+              </div>
+              <div class="sig-grid">
+                <div class="kv"><span>Action</span><strong id="sig-action">—</strong></div>
+                <div class="kv"><span>Symbol</span><strong id="sig-symbol">—</strong></div>
+                <div class="kv"><span>Strategy</span><strong id="sig-strategy">—</strong></div>
+                <div class="kv"><span>Conf</span><strong id="sig-conf">—</strong></div>
+              </div>
+              <p class="kv legs"><span>Legs</span><strong id="sig-legs">—</strong></p>
+              <p class="reasons" id="sig-reasons">—</p>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-door-open"></i> Exit / Watch</h2>
+                <span class="hint" id="paper-hint">—</span>
+              </div>
+              <div class="sig-grid">
+                <div class="kv"><span>Last exit</span><strong id="exit-action">—</strong></div>
+                <div class="kv"><span>Symbol</span><strong id="exit-symbol">—</strong></div>
+              </div>
+              <p class="kv legs"><span>Legs</span><strong id="exit-legs">—</strong></p>
+              <p class="reasons" id="exit-reasons">—</p>
+              <p class="reasons" id="exit-watch">—</p>
+            </article>
+            <article class="panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-cpu"></i> Brain</h2>
+                <span class="hint">bars <strong id="history-bars">—</strong></span>
+              </div>
+              <p class="reasons" id="brain-note">—</p>
+              <div class="panel-actions tab-actions" style="margin-top:12px">
+                <button type="button" id="btn-ping" class="btn btn-sm"><i class="fa-solid fa-satellite-dish"></i> Ping</button>
+                <button type="button" id="btn-test-buy" class="btn btn-warn btn-sm"><i class="fa-solid fa-bolt"></i> Test Buy</button>
+              </div>
+            </article>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-trophy"></i> อันดับวิธีการ</h2>
+              <span class="hint" id="rank-hint">เรียงตามกำไรสะสม · รายละเอียดที่ Journal</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>#</th><th>วิธี</th><th>ชนะ</th><th>แพ้</th><th>WR%</th>
+                    <th>สะสม</th><th>ถือเฉลี่ย</th><th>Avg R</th>
+                  </tr>
+                </thead>
+                <tbody id="strat-rank-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-briefcase"></i> Positions</h2>
+              <div class="panel-actions">
+                <span class="hint" id="pos-hint">—</span>
+                <button type="button" id="btn-flatten" class="btn btn-warn btn-sm">
+                  <i class="fa-solid fa-xmark"></i> Flatten
+                </button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ticket</th><th>Symbol</th><th>Side</th><th>Lots</th>
+                    <th>Open</th><th>Profit</th><th>Strategy</th><th></th>
+                  </tr>
+                </thead>
+                <tbody id="positions-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ML -->
+      <section class="tab-pane is-loading" id="tab-ml" data-tab="ml" role="tabpanel" hidden>
+        <div class="skel-layer" aria-hidden="true">
+          <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line w90"></div><div class="skel-line w75"></div></div>
+          <div class="skel-grid skel-2 mt">
+            <div class="skel-card skel-chart"></div>
+            <div class="skel-card skel-chart"></div>
+          </div>
+          <div class="skel-card mt"><div class="skel-table"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div></div>
+        </div>
+        <div class="tab-body">
+          <section class="panel ml-panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-microchip"></i> ML</h2>
+              <div class="panel-actions">
+                <span class="hint" id="ml-decision-hint">คิดจากข้อมูลสด</span>
+                <span class="hint" id="roster-priority">priority —</span>
+                <button type="button" id="btn-glossary" class="btn btn-sm btn-ghost">
+                  <i class="fa-solid fa-book"></i> คำย่อ
+                </button>
+                <button type="button" id="btn-train" class="btn btn-sm"><i class="fa-solid fa-brain"></i> Train</button>
+                <button type="button" id="btn-learn-journal" class="btn btn-sm btn-ghost"><i class="fa-solid fa-book"></i> Learn journal</button>
+              </div>
+            </div>
+            <div class="ml-summary">
+              <div class="kv"><span>Model</span><strong id="ml-dec-model">—</strong></div>
+              <div class="kv"><span>Session</span><strong id="ml-dec-session">—</strong></div>
+              <div class="kv"><span>Top</span><strong id="ml-dec-top">—</strong></div>
+              <div class="kv kv-wide"><span>เกณฑ์ conf</span><strong id="ml-dec-th">—</strong></div>
+            </div>
+            <div class="ml-methods" id="methods-list"></div>
+            <div class="ml-families" id="ml-families-strip"></div>
+            <div class="ml-chips" id="ml-intent-chips"></div>
+            <p class="ml-plain" id="ml-summary-th">—</p>
+            <p class="ml-plain ml-plain-sub" id="ml-cand-plain">เลือกเคสจากตารางเพื่ออ่านคำอธิบาย</p>
+            <div class="ml-charts">
+              <div class="chart-card">
+                <h3>P(long / flat / short)</h3>
+                <div class="chart-box chart-box-sm"><canvas id="chart-ml-probs" aria-label="ML probabilities"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>Feature contributions</h3>
+                <div class="chart-box chart-box-sm"><canvas id="chart-ml-contrib" aria-label="Feature contributions"></canvas></div>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="ml-candidates-table">
+                <thead>
+                  <tr>
+                    <th>Setup</th><th>Strategy</th><th>Family</th><th>Label</th>
+                    <th>Conf / เกณฑ์</th><th>Intent</th><th>Would do</th><th>z / arb</th>
+                  </tr>
+                </thead>
+                <tbody id="ml-candidates-body"></tbody>
+              </table>
+            </div>
+            <div class="table-scroll" style="margin-top:10px">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Feature</th><th>Value</th><th>Weight</th><th>Contrib</th></tr>
+                </thead>
+                <tbody id="ml-features-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Charts -->
+      <section class="tab-pane is-loading" id="tab-charts" data-tab="charts" role="tabpanel" hidden>
+        <div class="skel-layer" aria-hidden="true">
+          <div class="skel-grid skel-3">
+            <div class="skel-card skel-chart"></div>
+            <div class="skel-card skel-chart"></div>
+            <div class="skel-card skel-chart"></div>
+          </div>
+        </div>
+        <div class="tab-body">
+          <section class="panel cal-panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-calendar-days"></i> ปฏิทินกำไร</h2>
+              <div class="panel-actions cal-nav">
+                <button type="button" id="btn-cal-prev" class="btn btn-sm btn-ghost" aria-label="เดือนก่อน">
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <strong id="cal-month-label">—</strong>
+                <button type="button" id="btn-cal-next" class="btn btn-sm btn-ghost" aria-label="เดือนถัดไป">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button type="button" id="btn-cal-today" class="btn btn-sm">วันนี้</button>
+              </div>
+            </div>
+            <div class="cal-layout">
+              <aside class="cal-side">
+                <div class="cal-stat-card">
+                  <span class="cal-stat-label" id="cal-month-caption">เดือนนี้</span>
+                  <strong class="cal-stat-big" id="cal-month-profit">—</strong>
+                  <span class="hint" id="cal-month-meta">—</span>
+                </div>
+                <div class="cal-stat-grid">
+                  <div class="cal-mini">
+                    <span>วันนี้</span>
+                    <strong id="cal-today">—</strong>
+                    <em id="cal-today-meta">—</em>
+                  </div>
+                  <div class="cal-mini">
+                    <span>Open result</span>
+                    <strong id="cal-open">—</strong>
+                    <em id="cal-open-meta">—</em>
+                  </div>
+                  <div class="cal-mini">
+                    <span>Best day</span>
+                    <strong id="cal-best" class="profit-pos">—</strong>
+                  </div>
+                  <div class="cal-mini">
+                    <span>Worst day</span>
+                    <strong id="cal-worst" class="profit-neg">—</strong>
+                  </div>
+                </div>
+              </aside>
+              <div class="cal-main">
+                <div class="cal-summary" id="cal-summary">—</div>
+                <div class="cal-grid" id="cal-grid" aria-label="profit calendar"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-chart-area"></i> Charts</h2>
+              <div class="panel-actions">
+                <span class="hint" id="charts-hint">M5 · z · equity</span>
+                <button type="button" id="btn-backtest" class="btn btn-sm"><i class="fa-solid fa-flask"></i> Backtest</button>
+              </div>
+            </div>
+            <div class="charts-grid">
+              <div class="chart-card chart-wide">
+                <h3 id="chart-live-eq-title">Equity vs Balance</h3>
+                <div class="chart-box chart-box-lg"><canvas id="chart-live-equity" aria-label="Live equity vs balance"></canvas></div>
+              </div>
+              <div class="chart-card chart-wide">
+                <h3>Price M5 (indexed) <span class="hint">ทุกคู่ในพารามิเตอร์</span></h3>
+                <div class="chart-box chart-box-lg"><canvas id="chart-price" aria-label="Price M5"></canvas></div>
+              </div>
+              <div class="chart-card chart-wide">
+                <h3>Z-score pairs</h3>
+                <div class="chart-box chart-box-xl"><canvas id="chart-zscore" aria-label="Z-score"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>Equity สะสม <span class="hint">+ จุดสูงสุด</span></h3>
+                <div class="chart-box"><canvas id="chart-equity" aria-label="Equity"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>Drawdown <span class="hint">% ของ balance</span></h3>
+                <div class="chart-box"><canvas id="chart-drawdown" aria-label="Drawdown"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>PnL รายวัน</h3>
+                <div class="chart-box"><canvas id="chart-daily" aria-label="Daily PnL"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>Net ต่อวิธี</h3>
+                <div class="chart-box"><canvas id="chart-strategy" aria-label="Strategy PnL"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3>PnL ตาม session</h3>
+                <div class="chart-box"><canvas id="chart-session" aria-label="Session PnL"></canvas></div>
+              </div>
+              <div class="chart-card chart-wide">
+                <h3>ระยะเวลาถือ vs กำไร/ขาดทุน</h3>
+                <div class="chart-box chart-box-lg"><canvas id="chart-hold" aria-label="Hold duration vs PnL"></canvas></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Market -->
+      <section class="tab-pane is-loading" id="tab-market" data-tab="market" role="tabpanel" hidden>
+        <div class="skel-layer" aria-hidden="true">
+          <div class="skel-grid skel-2">
+            <div class="skel-card"><div class="skel-line w30"></div><div class="skel-table"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div></div>
+            <div class="skel-card"><div class="skel-line w30"></div><div class="skel-line"></div><div class="skel-line w80"></div><div class="skel-line w60"></div><div class="skel-line w70"></div></div>
+          </div>
+          <div class="skel-card mt"><div class="skel-line w25"></div><div class="skel-block"></div></div>
+        </div>
+        <div class="tab-body">
+          <section class="split">
+            <div class="panel">
+              <div class="panel-head"><h2><i class="fa-solid fa-table-list"></i> Market</h2></div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Symbol</th><th>Bid</th><th>Ask</th><th>Spread</th><th>Ret M5</th><th>Trades</th></tr>
+                  </thead>
+                  <tbody id="market-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-calendar-days"></i> News</h2>
+                <button type="button" id="btn-news" class="btn btn-sm btn-ghost"><i class="fa-solid fa-rotate"></i> Reload</button>
+              </div>
+              <ul id="news-list" class="list"></ul>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-link"></i> Correlation</h2>
+              <span class="hint">M5 returns</span>
+            </div>
+            <div id="corr" class="corr"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Lab hub: Indicator / Pairs / Console -->
+      <section class="tab-pane is-loading" id="tab-lab" data-tab="lab" role="tabpanel" hidden>
+        <div class="skel-layer" aria-hidden="true">
+          <div class="skel-card"><div class="skel-line w40"></div><div class="skel-table"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div></div>
+        </div>
+        <div class="tab-body">
+          <nav class="subtabs" id="lab-subtabs" role="tablist" aria-label="Lab ย่อย">
+            <button type="button" class="subtab active" role="tab" aria-selected="true" data-lab-sub="indicator">
+              <i class="fa-solid fa-wave-square"></i><span>Indicator Shadow Lab</span>
+            </button>
+            <button type="button" class="subtab" role="tab" aria-selected="false" data-lab-sub="pairs">
+              <i class="fa-solid fa-link"></i><span>Pairs Lab</span>
+            </button>
+            <button type="button" class="subtab" role="tab" aria-selected="false" data-lab-sub="console">
+              <i class="fa-solid fa-terminal"></i><span>Console</span>
+            </button>
+          </nav>
+
+          <div class="lab-sub active" id="lab-sub-indicator" data-lab-sub="indicator">
+            <section class="panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-flask"></i> Indicator Shadow Lab</h2>
+                <span class="hint" id="lab-hint">20 ระบบ · TP/SL หลากหลาย (scalp/mid/swing + ATR) · dual buy+sell</span>
+                <button type="button" id="btn-lab-backfill" class="btn btn-sm btn-ghost" title="ย้อน M5 จาก history.json">
+                  <i class="fa-solid fa-clock-rotate-left"></i> Backfill
+                </button>
+              </div>
+              <p class="hint" id="lab-note">—</p>
+              <div class="lab-gates" id="lab-gates" aria-label="เกณฑ์ promote">
+                <span class="lab-gates-label">เกณฑ์ promote</span>
+                <span class="lab-gate" id="lab-gate-exp">Policy Exp &gt; —</span>
+                <span class="lab-gate" id="lab-gate-n">N ≥ —</span>
+                <span class="lab-gate" id="lab-gate-hit">Hit ≥ —</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Indicator</th><th>Status</th><th>Policy N</th><th>Policy Hit</th><th>Policy Exp</th>
+                      <th>Best TP/SL</th><th>Live TP/SL</th><th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="lab-ind-body"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-clock-rotate-left"></i> Recent shadow closes</h2>
+                <span class="hint" id="lab-open-hint">open: —</span>
+              </div>
+              <div class="table-scroll table-scroll-tall">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Exit</th><th>Ind</th><th>Sym</th><th>Side</th><th>bps</th><th>Why</th><th>Profile / Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lab-recent-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div class="lab-sub" id="lab-sub-pairs" data-lab-sub="pairs" hidden>
+            <section class="panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-link"></i> Pairs Lab</h2>
+                <span class="hint" id="pairs-lab-hint">stat_arb · paper ขนาน · เหมือน Indicator Lab</span>
+                <button type="button" id="btn-pairs-backfill" class="btn btn-sm btn-ghost" title="ย้อน history ขนานต่อคู่">
+                  <i class="fa-solid fa-clock-rotate-left"></i> Backfill
+                </button>
+              </div>
+              <p class="hint" id="pairs-lab-note">—</p>
+              <div class="lab-gates" id="pairs-lab-gates" aria-label="เกณฑ์ promote">
+                <span class="lab-gates-label">เกณฑ์ promote</span>
+                <span class="lab-gate" id="pairs-gate-exp">Paper Exp &gt; —</span>
+                <span class="lab-gate" id="pairs-gate-n">N ≥ —</span>
+                <span class="lab-gate" id="pairs-gate-hit">Hit ≥ —</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Pair</th><th>Status</th><th>Paper N</th><th>Hit</th><th>Exp bps</th><th>Real $</th>
+                      <th>Corr</th><th>Live z</th><th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="pairs-lab-body"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-graduation-cap"></i> แผนเทรน mr_arb / pairs</h2>
+                <span class="hint" id="pairs-train-hint">paper + online เป็นหลัก · walk-forward เป็นครั้งคราว</span>
+              </div>
+              <p class="hint" id="pairs-train-summary">—</p>
+              <div id="pairs-train-layers" class="pairs-train-layers"></div>
+              <ul class="hint" id="pairs-train-do" style="margin:8px 0 0 1.1em"></ul>
+              <ul class="hint" id="pairs-train-dont" style="margin:4px 0 0 1.1em;opacity:.85"></ul>
+            </section>
+          </div>
+
+          <div class="lab-sub" id="lab-sub-console" data-lab-sub="console" hidden>
+            <section class="panel lab-console-panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-terminal"></i> Console</h2>
+                <span class="hint" id="console-hint">live brain log</span>
+                <button type="button" id="btn-console-clear" class="btn btn-sm btn-ghost" title="ล้างหน้าจอ">Clear</button>
+              </div>
+              <div class="lab-console" id="lab-console" aria-live="polite"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- Journal -->
+      <section class="tab-pane is-loading" id="tab-journal" data-tab="journal" role="tabpanel" hidden>
+        <div class="skel-layer" aria-hidden="true">
+          <div class="skel-card"><div class="skel-line w30"></div><div class="skel-table"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div></div>
+          <div class="skel-card mt"><div class="skel-line w30"></div><div class="skel-table"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div></div>
+        </div>
+        <div class="tab-body">
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-chart-pie"></i> Stats by strategy</h2>
+              <span class="hint">รายละเอียดจากไม้ปิด</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Strategy</th><th>N</th><th>W</th><th>L</th><th>WR%</th><th>Net</th>
+                    <th>Hold</th><th>Avg win</th><th>Avg loss</th><th>Avg R</th>
+                  </tr>
+                </thead>
+                <tbody id="strat-stats-body"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-book-open"></i> Journal</h2>
+              <div class="panel-actions journal-filters">
+                <select id="journal-session" aria-label="session">
+                  <option value="">session: all</option>
+                  <option value="asia">asia</option>
+                  <option value="london">london</option>
+                  <option value="ny">ny</option>
+                </select>
+                <input id="journal-symbol" type="text" placeholder="symbol" />
+                <input id="journal-strategy" type="text" placeholder="strategy" />
+                <button type="button" id="btn-journal" class="btn btn-sm"><i class="fa-solid fa-filter"></i> Filter</button>
+                <span class="hint" id="journal-hint">—</span>
+              </div>
+            </div>
+            <div class="table-scroll table-scroll-tall">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Close</th><th>Ticket</th><th>Symbol</th><th>Side</th>
+                    <th>Lots</th><th>Profit</th><th>Session</th><th>Strategy</th>
+                  </tr>
+                </thead>
+                <tbody id="journal-body"></tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-list-check"></i> Decisions</h2>
+              <span class="hint">ล่าสุด</span>
+            </div>
+            <div class="table-scroll table-scroll-tall">
+              <table class="data-table dec-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Event</th>
+                    <th>Decision</th>
+                    <th>Symbol</th>
+                    <th>Strategy</th>
+                    <th>Conf</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="decisions-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Forecast: single-pair long/short -->
+      <section class="tab-pane is-loading" id="tab-forecast" data-tab="forecast" role="tabpanel" hidden>
+        <div class="skel-layer" aria-hidden="true">
+          <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div><div class="skel-line w70"></div></div>
+          <div class="skel-card mt"><div class="skel-line w30"></div><div class="skel-table"><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line"></div></div></div>
+        </div>
+        <div class="tab-body">
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-compass"></i> พยากรณ์คู่เงิน</h2>
+              <span class="hint" id="forecast-hint">เลือก 1 คู่ · รวม Lab + ML + pairs</span>
+            </div>
+            <div class="forecast-toolbar">
+              <div class="forecast-pairs-head">
+                <span>คู่เงิน</span>
+                <button type="button" id="btn-forecast-refresh" class="btn btn-sm">
+                  <i class="fa-solid fa-rotate"></i> วิเคราะห์
+                </button>
+              </div>
+              <div class="forecast-pair-grid" id="forecast-pair-grid" role="listbox" aria-label="เลือกคู่เงิน"></div>
+            </div>
+            <div class="forecast-hero" id="forecast-hero">
+              <div class="forecast-dir flat" id="forecast-dir">FLAT</div>
+              <div class="forecast-meta">
+                <strong id="forecast-symbol-label">—</strong>
+                <span id="forecast-conf">มั่นใจ —</span>
+                <p id="forecast-summary">เลือกคู่เงินเพื่อดูทิศ long / short</p>
+              </div>
+              <div class="forecast-scores">
+                <div class="forecast-score long"><span>Long</span><strong id="forecast-score-long">—</strong></div>
+                <div class="forecast-score short"><span>Short</span><strong id="forecast-score-short">—</strong></div>
+              </div>
+            </div>
+            <p class="hint" id="forecast-disclaimer">ใช้ประกอบตัดสินใจ · ไม่ยิงออเดอร์จากหน้านี้</p>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-layer-group"></i> แหล่งโหวต</h2>
+              <span class="hint" id="forecast-votes-hint">น้ำหนักตามสถานะ Lab / conf</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>แหล่ง</th><th>ทิศ</th><th>น้ำหนัก</th><th>Conf</th><th>คะแนน</th><th>รายละเอียด</th>
+                  </tr>
+                </thead>
+                <tbody id="forecast-votes-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- MCP status board (command from Cursor, view here) -->
+      <section class="tab-pane is-loading" id="tab-agent" data-tab="agent" role="tabpanel" hidden>
+        <div class="skel-layer" aria-hidden="true">
+          <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div><div class="skel-line w70"></div></div>
+          <div class="skel-grid skel-3 mt">
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div></div>
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div></div>
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div></div>
+          </div>
+        </div>
+        <div class="tab-body">
+          <section class="mcp-board" id="agent-hero">
+            <div class="mcp-board-top">
+              <div class="mcp-brand">
+                <span class="mcp-kicker">Cursor MCP · joker</span>
+                <h2 class="mcp-title">สถานะระบบ</h2>
+                <p class="mcp-sub">สั่งใน Cursor · หน้านี้ดูผลอย่างเดียว</p>
+              </div>
+              <button type="button" id="btn-agent-analyze" class="btn btn-sm btn-ghost" title="รีเฟรชสถานะ">
+                <i class="fa-solid fa-rotate"></i> รีเฟรช
+              </button>
+            </div>
+            <div class="mcp-verdict-block">
+              <div class="agent-verdict wait" id="agent-verdict">—</div>
+              <div class="agent-meta">
+                <strong id="agent-verdict-th">กำลังโหลด…</strong>
+                <p id="agent-why">—</p>
+              </div>
+            </div>
+            <div class="agent-gate-row" id="agent-gates"></div>
+            <p class="mcp-ts hint" id="agent-ts">—</p>
+          </section>
+
+          <div class="mcp-strip" aria-label="สรุปเกต">
+            <div class="mcp-chip"><span>Regime</span><strong id="agent-regime">—</strong></div>
+            <div class="mcp-chip"><span>Walk-forward</span><strong id="agent-wf">—</strong></div>
+            <div class="mcp-chip"><span>Paper</span><strong id="agent-paper">—</strong></div>
+            <div class="mcp-chip"><span>EA</span><strong id="agent-ea">—</strong></div>
+            <div class="mcp-chip"><span>Shadow live</span><strong id="agent-shadow-live">—</strong></div>
+            <div class="mcp-chip"><span>Pairs live</span><strong id="agent-pairs-live">—</strong></div>
+          </div>
+          <p class="reasons mcp-explain" id="agent-regime-explain">—</p>
+
+          <div class="split status-split">
+            <article class="panel">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-table"></i> Pairs recent EV</h2>
+                <span class="hint">หลังต้นทุน</span>
+              </div>
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Pair</th><th>Status</th><th>N</th><th>Hit</th><th>Expect</th></tr>
+                  </thead>
+                  <tbody id="agent-pairs-body"></tbody>
+                </table>
+              </div>
+            </article>
+            <article class="panel mcp-howto">
+              <div class="panel-head">
+                <h2><i class="fa-solid fa-terminal"></i> สั่งใน Cursor</h2>
+                <span class="hint">พิมพ์ในแชท · ใช้ MCP joker</span>
+              </div>
+              <ul class="mcp-prompts">
+                <li><code>วิเคราะห์ระบบ</code></li>
+                <li><code>เปิด paper mode</code></li>
+                <li><code>เปิด paper EURUSD ซื้อ เพราะ…</code></li>
+                <li><code>โชว์ playbook</code></li>
+                <li><code>บันทึกวิธี: …</code></li>
+              </ul>
+              <p class="hint mcp-tools">tools: joker_analyze · joker_paper · joker_set_paper_mode · joker_playbooks · joker_settings_patch</p>
+            </article>
+          </div>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-bookmark"></i> Playbooks จาก Cursor</h2>
+              <span class="hint">บันทึกอัตโนมัติเมื่อสั่งผ่าน MCP</span>
+            </div>
+            <div class="table-scroll table-scroll-tall">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Time</th><th>Mode</th><th>Title</th><th>Outcome</th><th>Tags</th></tr>
+                </thead>
+                <tbody id="agent-playbooks-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Settings -->
+      <section class="tab-pane is-loading" id="tab-settings" data-tab="settings" role="tabpanel" hidden>
+        <div class="skel-layer" aria-hidden="true">
+          <div class="skel-grid skel-2">
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line w70"></div></div>
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div><div class="skel-line"></div><div class="skel-line w70"></div></div>
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div><div class="skel-line"></div></div>
+            <div class="skel-card"><div class="skel-line w40"></div><div class="skel-line"></div><div class="skel-line"></div></div>
+          </div>
+        </div>
+        <div class="tab-body">
+          <section class="panel settings-panel" id="settings-panel">
+            <div class="panel-head">
+              <h2><i class="fa-solid fa-sliders"></i> Settings</h2>
+              <span class="hint">จุดเดียว · Save แล้ว Brain+EA ใช้ค่านี้</span>
+            </div>
+            <form id="settings-form" class="settings-grid">
+              <fieldset>
+                <legend><i class="fa-solid fa-right-to-bracket"></i> Entry</legend>
+                <div class="field-row">
+                  <label>Z Enter <input name="z_enter" type="number" step="0.1" inputmode="decimal" /></label>
+                  <label>Min Arb bps <input name="min_arb_bps" type="number" step="0.1" inputmode="decimal" /></label>
+                  <label>Min confidence <input name="min_ml_confidence" type="number" step="0.01" inputmode="decimal" /></label>
+                  <label>News window <input name="news_window_min" type="number" step="1" inputmode="numeric" /></label>
+                  <label>Corr lookback <input name="corr_lookback" type="number" step="1" inputmode="numeric" /></label>
+                  <label>Corr baseline <input name="corr_baseline" type="number" step="0.01" inputmode="decimal" /></label>
+                  <label>Corr break Δ <input name="corr_break_delta" type="number" step="0.01" inputmode="decimal" /></label>
+                </div>
+                <label class="check"><input name="allow_trade" type="checkbox" /> Allow trade</label>
+                <label class="check"><input name="paper_mode" type="checkbox" /> Paper / shadow (ไม่เปิดออเดอร์จริง)</label>
+              </fieldset>
+              <fieldset>
+                <legend><i class="fa-solid fa-layer-group"></i> Strategies 1–5</legend>
+                <div class="check-row">
+                  <label class="check"><input name="enable_stat_arb" type="checkbox" /> Pairs / mean-revert (ระบบหลัก)</label>
+                  <label class="check"><input name="enable_triangle" type="checkbox" /> Triangle arb</label>
+                  <label class="check"><input name="enable_breakout" type="checkbox" /> Session breakout</label>
+                  <label class="check"><input name="enable_shadow_lab" type="checkbox" /> Indicator Shadow Lab</label>
+                  <label class="check"><input name="enable_news_fade" type="checkbox" /> News fade</label>
+                  <label class="check"><input name="enable_momentum_gate" type="checkbox" /> Momentum gate</label>
+                  <label class="check"><input name="enable_carry_filter" type="checkbox" /> Carry / swap filter</label>
+                </div>
+                <div class="field-row" style="margin-top:8px">
+                  <label>Conf pairs <input name="conf_stat_arb" type="number" step="0.01" inputmode="decimal" /></label>
+                  <label>Conf triangle <input name="conf_triangle" type="number" step="0.01" inputmode="decimal" /></label>
+                  <label>Conf breakout <input name="conf_breakout" type="number" step="0.01" inputmode="decimal" /></label>
+                  <label>Conf news fade <input name="conf_news_fade" type="number" step="0.01" inputmode="decimal" /></label>
+                  <label>Conf indicator <input name="conf_indicator" type="number" step="0.01" inputmode="decimal" /></label>
+                  <label>Momentum max <input name="momentum_max" type="number" step="0.05" inputmode="decimal" /></label>
+                  <label>Carry max |swap| <input name="carry_max_swap" type="number" step="0.5" inputmode="decimal" /></label>
+                  <label>BO ATR mult <input name="breakout_atr_mult" type="number" step="0.1" inputmode="decimal" /></label>
+                  <label>BO SL pts <input name="breakout_sl_points" type="number" step="10" inputmode="numeric" /></label>
+                  <label>BO TP pts <input name="breakout_tp_points" type="number" step="10" inputmode="numeric" /></label>
+                  <label>BO hold min <input name="breakout_hold_min" type="number" step="5" inputmode="numeric" /></label>
+                  <label>Fade after min <input name="news_fade_after_min" type="number" step="1" inputmode="numeric" /></label>
+                  <label>Fade within min <input name="news_fade_within_min" type="number" step="5" inputmode="numeric" /></label>
+                  <label>Fade SL pts <input name="news_fade_sl_points" type="number" step="10" inputmode="numeric" /></label>
+                  <label>Fade TP pts <input name="news_fade_tp_points" type="number" step="10" inputmode="numeric" /></label>
+                  <label>Fade hold min <input name="news_fade_hold_min" type="number" step="5" inputmode="numeric" /></label>
+                </div>
+                <p class="hint" style="margin:6px 0 0">Priority: news → triangle → <b>pairs (stat_arb)</b> → breakout → promoted lab · ติ๊ก “Lab live ก่อน pairs” ถ้าอยากสลับคิว</p>
+              </fieldset>
+              <fieldset>
+                <legend><i class="fa-solid fa-flask"></i> Shadow Lab</legend>
+                <div class="field-row">
+                  <label>Cost bps <input name="shadow_cost_bps" type="number" step="0.1" /></label>
+                  <label>TP scale (base≈18) <input name="shadow_tp_bps" type="number" step="1" /></label>
+                  <label>SL scale (base≈14) <input name="shadow_sl_bps" type="number" step="1" /></label>
+                  <label>Hold scale (base≈90m) <input name="shadow_max_hold_min" type="number" step="5" /></label>
+                  <label>Cooldown sec <input name="shadow_cooldown_sec" type="number" step="30" /></label>
+                  <label>Promote min N <input name="shadow_promote_min_n" type="number" step="10" /></label>
+                  <label>Promote hit <input name="shadow_promote_hit" type="number" step="0.01" min="0" max="1" /></label>
+                  <label>Promote expect <input name="shadow_promote_expect_bps" type="number" step="0.1" /></label>
+                  <label>Max live <input name="shadow_max_live" type="number" step="1" min="1" max="10" /></label>
+                  <label>Risk scale <input name="shadow_risk_scale" type="number" step="0.05" min="0.1" max="1" /></label>
+                  <label>Entry cool sec <input name="shadow_entry_cooldown_sec" type="number" step="30" /></label>
+                  <label>Demote hit <input name="shadow_demote_hit" type="number" step="0.01" min="0" max="1" /></label>
+                  <label>Demote expect <input name="shadow_demote_expect_bps" type="number" step="0.1" /></label>
+                  <label>Demote min N <input name="shadow_demote_min_n" type="number" step="5" /></label>
+                  <label>Demote cool h <input name="shadow_demote_cooldown_h" type="number" step="1" /></label>
+                  <label>Live min expect <input name="shadow_live_min_expect_bps" type="number" step="0.1" /></label>
+                  <label>Pair min expect <input name="shadow_symbol_min_expect_bps" type="number" step="0.1" /></label>
+                  <label>Learn LR <input name="shadow_learn_lr" type="number" step="0.005" /></label>
+                  <label>Pair min N <input name="shadow_symbol_min_n" type="number" step="5" /></label>
+                  <label>Pair top K <input name="shadow_symbol_top_k" type="number" step="1" min="1" max="10" /></label>
+                </div>
+                <div class="check-row" style="margin-top:8px">
+                  <label class="check"><input name="shadow_auto_demote" type="checkbox" /> Auto-demote weak live</label>
+                  <label class="check"><input name="shadow_priority_first" type="checkbox" /> Lab live ก่อน pairs</label>
+                  <label class="check"><input name="shadow_promote_net_cost" type="checkbox" /> Promote ต้องชนะ cost+buffer</label>
+                  <label class="check"><input name="shadow_learn_bias_only" type="checkbox" /> Learn bias side only (ปิด=เรียนสองฝั่ง)</label>
+                  <label class="check"><input name="shadow_learn_best_profile" type="checkbox" /> Learn best/mid profile only</label>
+                  <label class="check"><input name="shadow_require_bias_align" type="checkbox" /> Live บังคับทิศตามเทคนิค</label>
+                  <label class="check"><input name="shadow_filter_symbols" type="checkbox" /> Live เฉพาะคู่ +EV</label>
+                  <label class="check"><input name="shadow_backfill" type="checkbox" /> Backfill Lab จาก history ตอนเปิด/gap</label>
+                  <label>Backfill bars <input name="shadow_backfill_bars" type="number" step="20" min="80" max="500" /></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend><i class="fa-solid fa-shield-halved"></i> Exit / Guard</legend>
+                <div class="field-row">
+                  <label>Z Exit <input name="z_exit" type="number" step="0.1" inputmode="decimal" /></label>
+                  <label>Arb exit bps <input name="arb_exit_bps" type="number" step="0.1" inputmode="decimal" /></label>
+                  <label>Exit min profit $ <input name="exit_min_profit" type="number" step="0.5" inputmode="decimal" /></label>
+                  <label>Basket max loss $ <input name="basket_max_loss" type="number" step="1" inputmode="decimal" /></label>
+                  <label>Max entry spread <input name="max_entry_spread_pts" type="number" step="1" inputmode="numeric" /></label>
+                  <label>Cost buffer bps <input name="entry_cost_buffer_bps" type="number" step="0.1" inputmode="decimal" /></label>
+                  <label>Max hold (min) <input name="max_hold_minutes" type="number" step="1" inputmode="numeric" /></label>
+                  <label>Eval ms <input name="eval_ms" type="number" step="100" inputmode="numeric" /></label>
+                  <label>Cooldown (sec) <input name="entry_cooldown_sec" type="number" step="1" inputmode="numeric" /></label>
+                  <label>Stale (sec) <input name="stale_market_sec" type="number" step="1" inputmode="numeric" /></label>
+                </div>
+                <div class="check-row">
+                  <label class="check"><input name="session_asia" type="checkbox" /> Asia</label>
+                  <label class="check"><input name="session_london" type="checkbox" /> London</label>
+                  <label class="check"><input name="session_ny" type="checkbox" /> NY</label>
+                </div>
+                <p class="hint" style="margin:6px 0 0">Exit min profit = ปิด z/edge เมื่อกำไรสุทธิ ≥ ค่า · Basket max loss = ตัดทั้งตะกร้าเมื่อขาดทุนถึง · Spread/cost กันเข้าตอนค่าโบรกแพง · Paper = สัญญาณอย่างเดียว</p>
+              </fieldset>
+              <fieldset>
+                <legend><i class="fa-solid fa-shield-virus"></i> Production gates</legend>
+                <div class="check-row">
+                  <label class="check"><input name="enable_regime_gate" type="checkbox" /> Regime gate (MR ↔ trend)</label>
+                  <label class="check"><input name="pairs_live_require_ev" type="checkbox" /> Pairs live ต้อง recent +EV</label>
+                  <label class="check"><input name="promote_fdr" type="checkbox" /> Promote FDR / trial floor</label>
+                  <label class="check"><input name="require_walk_forward" type="checkbox" /> บังคับ walk-forward ก่อน live</label>
+                </div>
+                <div class="field-row" style="margin-top:8px">
+                  <label>Regime lookback <input name="regime_lookback" type="number" step="1" min="20" /></label>
+                  <label>Regime trend t <input name="regime_trend_t" type="number" step="0.1" /></label>
+                  <label>Regime MR acf <input name="regime_mr_acf" type="number" step="0.01" /></label>
+                  <label>Regime high vol <input name="regime_high_vol" type="number" step="0.0001" /></label>
+                  <label>Pairs score days <input name="pairs_score_recent_days" type="number" step="1" min="3" /></label>
+                  <label>Pairs live min exp <input name="pairs_live_min_expect_bps" type="number" step="0.1" /></label>
+                  <label>Pairs promote hit <input name="pairs_promote_hit" type="number" step="0.01" min="0" max="1" /></label>
+                  <label>FDR alpha <input name="promote_fdr_alpha" type="number" step="0.01" min="0.01" max="0.2" /></label>
+                  <label>Trial floor k <input name="promote_trial_floor_k" type="number" step="0.05" /></label>
+                  <label>WF min hit <input name="walk_forward_min_hit" type="number" step="0.01" min="0.5" max="0.7" /></label>
+                  <label>WF max age h <input name="walk_forward_max_age_h" type="number" step="1" min="24" /></label>
+                </div>
+                <p class="hint" style="margin:6px 0 0">เกตโปรดักชันจากงานวิจัย — กันยิง pairs ที่ −EV, promote จาก luck, และโมเดลที่ยังไม่ผ่าน OOS</p>
+              </fieldset>
+              <fieldset>
+                <legend><i class="fa-solid fa-triangle-exclamation"></i> Risk · News · Manage</legend>
+                <div class="field-row">
+                  <label>Max spread <input name="ea_max_spread_points" type="number" step="1" inputmode="numeric" /></label>
+                  <label>Risk % <input name="ea_risk_percent" type="number" step="0.1" inputmode="decimal" /></label>
+                  <label>Max daily % <input name="ea_max_daily_loss_pct" type="number" step="0.1" inputmode="decimal" /></label>
+                  <label>Max heat % <input name="ea_max_heat_pct" type="number" step="0.1" inputmode="decimal" /></label>
+                  <label>Pairs risk scale <input name="stat_arb_risk_scale" type="number" step="0.05" min="0.1" max="1" inputmode="decimal" /></label>
+                  <label>Pairs learn LR <input name="stat_arb_learn_lr" type="number" step="0.005" min="0.01" max="0.12" inputmode="decimal" /></label>
+                  <label>Strat daily loss $ <input name="strat_daily_loss_usd" type="number" step="5" inputmode="decimal" /></label>
+                  <label>News mode
+                    <select name="news_mode">
+                      <option value="reduce">reduce lot</option>
+                      <option value="blackout">blackout</option>
+                    </select>
+                  </label>
+                  <label>News lot scale <input name="news_lot_scale" type="number" step="0.05" min="0.05" max="1" inputmode="decimal" /></label>
+                  <label>BE profit $ <input name="be_profit" type="number" step="0.5" inputmode="decimal" /></label>
+                  <label>Partial profit $ <input name="partial_profit" type="number" step="0.5" inputmode="decimal" /></label>
+                  <label>Partial % <input name="partial_pct" type="number" step="0.05" min="0.1" max="1" inputmode="decimal" /></label>
+                  <label>Trail start $ <input name="trail_start" type="number" step="0.5" inputmode="decimal" /></label>
+                  <label>Trail points <input name="trail_points" type="number" step="10" inputmode="numeric" /></label>
+                  <label>BT cost bps <input name="backtest_cost_bps" type="number" step="0.1" inputmode="decimal" /></label>
+                </div>
+                <div class="check-row">
+                  <label class="check"><input name="stat_arb_adapt_gate" type="checkbox" /> Pairs ปรับ conf/risk จากผลล่าสุด</label>
+                  <label class="check"><input name="pairs_lab_filter" type="checkbox" /> Pairs Lab กรองคู่ live</label>
+                  <label class="check"><input name="pairs_lab_auto" type="checkbox" /> Pairs Lab auto +EV</label>
+                  <label>Pairs Lab min N <input name="pairs_lab_min_n" type="number" step="1" min="3" /></label>
+                  <label>Pairs Lab min avg $ <input name="pairs_lab_min_avg_profit" type="number" step="0.5" /></label>
+                  <label>Pairs Lab top K <input name="pairs_lab_top_k" type="number" step="1" min="1" max="6" /></label>
+                  <label class="check"><input name="brain_enforce_daily_halt" type="checkbox" /> Brain หยุดเข้าไม้เมื่อ daily/heat เกิน</label>
+                  <label class="check"><input name="ea_allow_basket" type="checkbox" /> Basket</label>
+                  <label class="check"><input name="ea_allow_test_trade" type="checkbox" /> Test trade</label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend><i class="fa-solid fa-bell"></i> Alerts</legend>
+                <label class="check"><input name="alert_enabled" type="checkbox" /> Enable Discord / Telegram</label>
+                <label>Drawdown alert % <input name="alert_drawdown_pct" type="number" step="0.1" min="0.5" /></label>
+                <label>EOD summary hour (local 0–23) <input name="alert_eod_hour_local" type="number" step="1" min="0" max="23" /></label>
+                <label>Discord webhook <input name="discord_webhook" type="url" autocomplete="off" /></label>
+                <label>Telegram token <input name="telegram_token" type="text" autocomplete="off" /></label>
+                <label>Telegram chat id <input name="telegram_chat_id" type="text" autocomplete="off" /></label>
+              </fieldset>
+              <div class="settings-actions">
+                <button type="button" id="btn-settings-preset-fast" class="btn btn-warn"><i class="fa-solid fa-gauge"></i> ออกไว</button>
+                <button type="button" id="btn-settings-preset-safe" class="btn btn-ghost"><i class="fa-solid fa-shield"></i> ปลอดภัย</button>
+                <button type="submit" class="btn"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
